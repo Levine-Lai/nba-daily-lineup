@@ -39,6 +39,8 @@ jobs:
       - run: node scripts/restore-published.mjs
         if: steps.collect.outcome == 'failure'
       - run: python scripts/collect-dvp.py
+      - run: python scripts/collect-review.py
+      - run: node scripts/build-review.mjs
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5

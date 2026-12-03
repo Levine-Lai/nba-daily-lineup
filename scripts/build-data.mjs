@@ -13,6 +13,7 @@ for(const date of dates){
  model.survival=survivalRecommendation(model,optimize);
  if(model.lineup.length!==5)throw Error(date+': no valid lineup; refusing incomplete publication');
  model.meta.updateIntervalMinutes=30;
+ model.meta.recommendationMode='balanced';
  fs.writeFileSync(path.join(output,date+'.json'),JSON.stringify(model));
  if(date===dates[0])fs.writeFileSync(path.join(output,'default.json'),JSON.stringify(model));
  slates[date]={deadline:model.deadline,games:model.games.length,players:model.rows.length};
