@@ -17,7 +17,7 @@ PUBLISHED = 'https://levine-lai.github.io/nba-daily-lineup/data/'
 NBA = 'https://nbabao5.top/api/nba/'
 FIELDS = ['id', 'name', 'englishName', 'team', 'position', 'energy', 'expected',
           'sd', 'average', 'eligible', 'predictedOwnership', 'availability',
-          'projectedMinutes', 'minutes', 'headshot', 'status', 'factors', 'trends']
+          'projectedMinutes', 'minutes', 'headshot', 'status', 'factors', 'trends', 'rotation']
 
 def read(url):
     req = urllib.request.Request(url, headers={
@@ -39,12 +39,13 @@ def compact(model, published_at, provenance):
     if any((g.get('dateCN') or g.get('date', '')) >= model['date']
            for p in model['rows'] for g in p.get('logs', [])):
         return None
+    policy = model['meta'].get('recommendationMode') or ('survival' if model.get('survival', {}).get('lineup') else 'balanced')
+    recommended = {'rank': model.get('ranking', {}).get('lineup'), 'survival': model.get('survival', {}).get('lineup')}.get(policy)
     return {'date': model['date'], 'deadline': model['deadline'],
             'fetchedAt': model['meta']['fetchedAt'], 'publishedAt': published_at,
             'provenance': provenance, 'version': model['meta'].get('forecast', {}).get('version', 1),
             'games': [{k: g[k] for k in ['id', 'home', 'away', 'utc']} for g in model['games']],
-            'policy': model['meta'].get('recommendationMode') or ('survival' if model.get('survival', {}).get('lineup') else 'balanced'),
-            'lineup': model['lineup'] if model['meta'].get('recommendationMode') == 'balanced' else (model.get('survival', {}).get('lineup') or model['lineup']),
+            'policy': policy, 'lineup': recommended or model['lineup'],
             'meanLineup': model['lineup'], 'trendConfig': model['meta'].get('trends'),
             'rows': [{k: p.get(k) for k in FIELDS} for p in model['rows']]}
 

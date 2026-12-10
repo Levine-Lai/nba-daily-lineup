@@ -21,6 +21,14 @@ class ForecastArchiveTests(unittest.TestCase):
         del self.model['meta']['recommendationMode']
         self.assertEqual(collector.compact(self.model, '2026-11-24T19:00:00Z', 'test')['lineup'], ['simulation'])
 
+    def test_rank_policy_archives_the_published_choice(self):
+        self.model['meta']['recommendationMode'] = 'rank'
+        self.model['ranking'] = {'lineup': ['rank']}
+        archive = collector.compact(self.model, '2026-11-24T19:00:00Z', 'test')
+        self.assertEqual(archive['policy'], 'rank')
+        self.assertEqual(archive['lineup'], ['rank'])
+        self.assertEqual(archive['meanLineup'], ['mean'])
+
     def test_future_labels_rejected(self):
         self.model['rows'][0]['logs'] = [{'dateCN': '2026-11-25'}]
         self.assertIsNone(collector.compact(self.model, '2026-11-24T19:00:00Z', 'test'))

@@ -1,0 +1,7 @@
+.matchup-notes .two-col{align-items:start}
+.matchup-side+.matchup-side{border-top:1px solid var(--color-rule);margin-top:var(--space-md);padding-top:var(--space-md)}
+.matchup-side p,.matchup-watch{margin:var(--space-xs) 0 0;line-height:1.65}
+.matchup-watch{padding-inline-start:var(--space-lg)}
+.matchup-watch li+li{margin-top:var(--space-sm)}
+.matchup-side button.text{min-height:28px;padding:0;font-weight:650;white-space:normal;color:var(--color-accent)}
+.matchup-notes article>.method{margin-top:var(--space-md)}
