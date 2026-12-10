@@ -1,9 +1,9 @@
 // @ts-nocheck
-import {useMemo,useState} from 'react';
+import {useMemo} from 'react';
 import {CN,optimize} from '../lib/nba/model.mjs';
 import {matchupProfile} from '../lib/nba/matchups.mjs';
 import {playerRankScore,rosterKey} from '../lib/nba/ranking.mjs';
-import RankingComparison,{RankSummary} from './RankingComparison';
+import {RankSummary} from './RecommendationRanking';
 import './recommendations.css';
 
 const points = total => total.toFixed(1);
@@ -26,7 +26,7 @@ function Card({player,Photo,onPlayer,actions,defense}) {
  return <article className="player-card recommendation-card">
   <button type="button" className="recommendation-player" aria-label={`查看${player.name}详情`} onClick={()=>onPlayer(player)}>
    <div className="position"><span>{player.position==='front'?'前场':'后场'} · {CN[player.team]}</span><span>{player.energy} 能量</span></div>
-   <Photo p={player}/>
+   <span className="roster-portrait"><Photo p={player}/></span>
    <h3>{player.name}</h3>
    <div className="projected"><strong>{points(player.expected)}</strong><small>预期积分</small></div>
    <div className="card-bottom"><span>对{CN[player.opponent]}</span><span>选人评分 {points(playerRankScore(player,defense).score)}</span></div>
@@ -35,9 +35,18 @@ function Card({player,Photo,onPlayer,actions,defense}) {
  </article>;
 }
 
-export default function Recommendations({model,lineup,defense,effectiveExcluded,avoidB2B,setAvoidB2B,actions,onReset,onPlayer,Photo,rank,pending,failed,pair,setPair}) {
+function PreferenceList({label,players,action,onChange}) {
+ return <div className="preference-list">
+  <strong>{label} <span className="subtle">{players.length}</span></strong>
+  {players.length>0?<ul>{players.map(player=><li key={player.id}>
+   <span>{player.name}</span>
+   <button type="button" className="small" aria-label={`${action}${player.name}`} onClick={()=>onChange(player.id)}>{action}</button>
+  </li>)}</ul>:<span className="subtle">暂无</span>}
+ </div>;
+}
+
+export default function Recommendations({model,lineup,defense,effectiveExcluded,avoidB2B,setAvoidB2B,actions,onReset,onPlayer,Photo,rank,pending,failed}) {
  const {locked,excluded,onLock,onExclude} = actions;
- const [showConstraints,setShowConstraints] = useState(false);
  const constrained = effectiveExcluded.length>0 || locked.length>0;
  const alternatives = useMemo(()=>{
   const options = {lock:locked,exclude:effectiveExcluded};
@@ -70,14 +79,8 @@ export default function Recommendations({model,lineup,defense,effectiveExcluded,
    <h2>推荐阵容</h2>
    <div className="toolbar">
     <label className="risk-filter"><input type="checkbox" checked={avoidB2B} onChange={e=>setAvoidB2B(e.target.checked)}/>规避未确认背靠背</label>
-    {(locked.length>0||excluded.length>0)&&<button className="small" type="button" aria-expanded={showConstraints} onClick={()=>setShowConstraints(value=>!value)}>锁定 {locked.length} · 排除 {excluded.length}</button>}
    </div>
   </div>
-  {(locked.length>0||excluded.length>0)&&(showConstraints||lineup.length!==5)&&<div className="recommendation-constraints">
-   {locked.map(id=><button className="small" key={id} type="button" onClick={()=>onLock(id)}>解锁 {byId.get(id)?.name}</button>)}
-   {excluded.map(id=><button className="small" key={id} type="button" onClick={()=>onExclude(id)}>恢复 {byId.get(id)?.name}</button>)}
-   <button className="small" type="button" onClick={onReset}>重置锁定与排除</button>
-  </div>}
   <div className="summary-numbers" aria-live="polite">
    <span>{rank?.field?'冲排名 · 预期积分':'预期最高'}<strong className="accent">{lineup.length?points(total):'—'}</strong></span>
    <span>已用能量<strong>{lineup.length?energy:'—'}<small className="subtle"> /150</small></strong></span>
@@ -93,13 +96,25 @@ export default function Recommendations({model,lineup,defense,effectiveExcluded,
    <div className="section-head"><h3>{labels.join(' / ')}</h3><span className="subtle">{points(sum(players,'expected'))} 分 · {sum(players,'energy')} 能量</span><RankSummary players={players} rank={rank} showWin={labels.includes('差异化')}/></div>
    <div className="lineup alternative-players">{[...players].sort((a,b)=>b.position.localeCompare(a.position)||b.expected-a.expected).map(player=>
     <div className="alternative-player" key={player.id}>
-     <button className="text" type="button" onClick={()=>onPlayer(player)}>{player.name}</button>
+     <button className="text" type="button" onClick={()=>onPlayer(player)}>
+      <span className="roster-portrait"><Photo p={player}/></span>
+      <span>{player.name}</span>
+     </button>
      <small className="subtle">{player.position==='front'?'前':'后'} · {player.energy} 能量 · {points(player.expected)} 分</small>
      <PlayerActions player={player} {...actions}/>
     </div>
    )}</div>
   </section>)}
-  <RankingComparison model={model} defense={defense} pair={pair} setPair={setPair} rank={rank} pending={pending} onPlayer={onPlayer}/>
+  <section className="recommendation-preferences" aria-labelledby="recommendation-preferences-title">
+   <div className="section-head">
+    <h3 id="recommendation-preferences-title">锁定与排除</h3>
+    {(locked.length>0||excluded.length>0)&&<button className="small" type="button" onClick={onReset}>清空全部</button>}
+   </div>
+   <div className="two-col">
+    <PreferenceList label="已锁定" players={locked.map(id=>byId.get(id)).filter(Boolean)} action="解锁" onChange={onLock}/>
+    <PreferenceList label="已排除" players={excluded.map(id=>byId.get(id)).filter(Boolean)} action="恢复" onChange={onExclude}/>
+   </div>
+  </section>
   <details className="method"><summary>排名与选人评分口径</summary>
    <p>阵容排名评分＝70%×进入前7比例＋30%×平均超越对手比例，换算为百分制。对手样本由不同热度的合法阵容组成，模拟35人，同分均分。候选选择与展示使用独立抽样。</p>
    <p>差异化阵容在距最高预期10分以内的候选中，优先考虑拿第1的情景比例。</p>

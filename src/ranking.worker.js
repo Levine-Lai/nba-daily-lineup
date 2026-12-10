@@ -1,10 +1,11 @@
 import {prepareDefense} from '../lib/nba/dvp.mjs';
-import {rankLineups} from '../lib/nba/ranking.mjs';
+import {defaultComparison,rankLineups} from '../lib/nba/ranking.mjs';
 
 self.onmessage = ({data:{model,options}}) => {
  try {
   const defense = prepareDefense(model.positionDefense,model.season);
-  self.postMessage({result:rankLineups(model,defense,options)});
+  const pair = defaultComparison(model.rows);
+  self.postMessage({result:rankLineups(model,defense,{...options,pair})});
  } catch {
   self.postMessage({error:true});
  }

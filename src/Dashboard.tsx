@@ -10,7 +10,7 @@ import Trends from './Trends';
 import Select from './Select';
 import Recommendations,{PlayerActions} from './Recommendations';
 import MatchupNotes from './MatchupNotes';
-import {useComparisonPair,useRankings} from './RankingComparison';
+import {useRankings} from './RecommendationRanking';
 import {playerRankScore} from '../lib/nba/ranking.mjs';
 import {prepareDefense} from '../lib/nba/dvp.mjs';
 import EnergyFilter,{matchesEnergy} from './EnergyFilter';
@@ -70,8 +70,7 @@ export default function Home({initial}){
  const effectiveExcluded=useMemo(()=>[...new Set([...excluded,...(avoidB2B?model.rows.filter(p=>p.b2b&&!p.injuriesFresh).map(p=>p.id):[])])],[excluded,avoidB2B,model]);
  const requestId=useRef(0); const selection=useRef({date:initial.date,deadline:initial.deadline});
  const defense=useMemo(()=>prepareDefense(model.positionDefense,model.season),[model.positionDefense,model.season]);
- const [pair,setPair]=useComparisonPair(model);
- const {rank,pending,failed}=useRankings(model,effectiveExcluded,locked,pair);
+ const {rank,pending,failed}=useRankings(model,effectiveExcluded,locked);
  const lineup=useMemo(()=>{
   if(rank?.lineup?.length===5)return rank.lineup.map(id=>model.rows.find(p=>p.id===id));
   return optimize(model.rows,{exclude:effectiveExcluded,lock:locked});
@@ -100,7 +99,7 @@ export default function Home({initial}){
  {tab==='overview'&&<>
  <Recommendations model={model} lineup={lineup} defense={defense} effectiveExcluded={effectiveExcluded}
   avoidB2B={avoidB2B} setAvoidB2B={setAvoidB2B} actions={actions}
-  onReset={()=>{setExcluded([]);setLocked([]);}} onPlayer={setPlayer} Photo={Photo} rank={rank} pair={pair} setPair={setPair} pending={pending} failed={failed}/>
+  onReset={()=>{setExcluded([]);setLocked([]);}} onPlayer={setPlayer} Photo={Photo} rank={rank} pending={pending} failed={failed}/>
  <div className="two-col section"><Shortlist title="前场性价比 TOP 5" rows={model.rows.filter(p=>p.eligible&&p.position==='front').sort((a,b)=>b.value-a.value).slice(0,5)} onPlayer={setPlayer}/><Shortlist title="后场性价比 TOP 5" rows={model.rows.filter(p=>p.eligible&&p.position==='back').sort((a,b)=>b.value-a.value).slice(0,5)} onPlayer={setPlayer}/></div>
  <section className="section"><div className="section-head"><h2>当日对阵</h2><button className="text" onClick={()=>setTab('matchups')}>查看攻防与分差 →</button></div><div className="games-strip">{model.games.map(g=><article className="game-tile" key={g.id}><div className="match"><span>{teamName(g.away)} @ {teamName(g.home)}</span><span className="time">{g.time}</span></div><div className="game-metrics"><span>回合 {fmt(g.pace)}</span><span>大分差 {g.blowout===null?'—':pct(g.blowout*100)}</span></div></article>)}</div></section>
  <Scatter energyRange={energyRange} setEnergyRange={setEnergyRange} rows={model.rows} lineup={ids} onPlayer={setPlayer}/><PlayerTable energyRange={energyRange} setEnergyRange={setEnergyRange} model={model} lineup={ids} actions={actions} onPlayer={setPlayer} defense={defense}/><Methods/>
