@@ -24,6 +24,7 @@ function TeamNotes({side,defense,onPlayer}) {
    return <li key={player.id}>
     <button className="text" onClick={()=>onPlayer(player)}>{player.name}</button>
     <span> · {player.energy} 能量 · 预期 {fmt(player.expected)} 分。</span>
+    {player.injuryOpportunity?.points>=1&&<span> 受{player.injuryBeneficiaries.join('、')}的伤停情景影响，预期增加 {fmt(player.injuryOpportunity.points)} 分。</span>}
     {positionEdge&&position&&<span> {profile.broad||profile.positions.length>1?`登记 ${player.positionRaw}，${DVP_POSITION_NAMES[position]}对位可参考。`:`对应${DVP_POSITION_NAMES[position]}对位。`}
      {stat&&` 该位置的${DVP_METRICS[stat.metric].label}产出高于均值 ${percent(stat.delta)}。`}
     </span>}

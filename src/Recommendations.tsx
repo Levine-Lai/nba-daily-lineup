@@ -30,6 +30,7 @@ function Card({player,Photo,onPlayer,actions,defense}) {
    <h3>{player.name}</h3>
    <div className="projected"><strong>{points(player.expected)}</strong><small>预期积分</small></div>
    <div className="card-bottom"><span>对{CN[player.opponent]}</span><span>选人评分 {points(playerRankScore(player,defense).score)}</span></div>
+   {player.injuryOpportunity?.points>=1&&<small className="subtle value">伤停机会 +{points(player.injuryOpportunity.points)} 分</small>}
   </button>
   <PlayerActions player={player} {...actions}/>
  </article>;
@@ -100,7 +101,7 @@ export default function Recommendations({model,lineup,defense,effectiveExcluded,
       <span className="roster-portrait"><Photo p={player}/></span>
       <span>{player.name}</span>
      </button>
-     <small className="subtle">{player.position==='front'?'前':'后'} · {player.energy} 能量 · {points(player.expected)} 分</small>
+     <small className="subtle">{player.position==='front'?'前':'后'} · {player.energy} 能量 · {points(player.expected)} 分{player.injuryOpportunity?.points>=1&&<span className="value"> · 伤停 +{points(player.injuryOpportunity.points)}</span>}</small>
      <PlayerActions player={player} {...actions}/>
     </div>
    )}</div>

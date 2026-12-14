@@ -17,7 +17,7 @@ PUBLISHED = 'https://levine-lai.github.io/nba-daily-lineup/data/'
 NBA = 'https://nbabao5.top/api/nba/'
 FIELDS = ['id', 'name', 'englishName', 'team', 'position', 'energy', 'expected',
           'sd', 'average', 'eligible', 'predictedOwnership', 'availability',
-          'projectedMinutes', 'minutes', 'headshot', 'status', 'factors', 'trends', 'rotation']
+          'projectedMinutes', 'minutes', 'headshot', 'status', 'factors', 'trends', 'rotation', 'injuryOpportunity']
 
 def read(url):
     req = urllib.request.Request(url, headers={
