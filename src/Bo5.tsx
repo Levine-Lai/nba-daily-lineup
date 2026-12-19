@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {matchupScores,refreshGames,refreshMs} from './bo5-data.mjs';
+import {lineupDifferences,matchupScores,refreshGames,refreshMs} from './bo5-data.mjs';
 import './bo5.css';
 
 const points=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:2});
@@ -55,6 +55,7 @@ export default function Bo5(){
  },[]);
  const scores=matchupScores(snapshot?.games||[]);
  const [left,right]=scores;
+ const differences=lineupDifferences(scores);
  const difference=(left.total??0)-(right.total??0);
  const started=scores.some(team=>team.total!==null);
  const standing=started ?(Math.abs(difference)<1e-8?'平分':`${difference>0?left.name:right.name}${snapshot?.final?'获胜':'领先'} ${format(Math.abs(difference))} 分`):'等待开赛';
@@ -74,6 +75,13 @@ export default function Bo5(){
    </p>
    <button type="button" className="small" disabled={busy} onClick={()=>run.current?.()}>{busy?'读取中…':'刷新比分'}</button>
   </div>
+  <section className="panel bo5-differences" aria-labelledby="bo5-differences-title">
+   <div className="bo5-differences-heading"><h2 id="bo5-differences-title">双方多选的球员</h2><span className="subtle">相同球员权重相抵 · 队长 ×1.5</span></div>
+   <div className="bo5-differences-grid">{scores.map((team,index)=><div key={team.name}>
+    <h3>{team.name}多</h3>
+    {differences[index].length?<ul>{differences[index].map(player=><li key={player.nbaId}><span>{player.name}</span><b>+{player.weight}</b></li>)}</ul>:<p className="subtle">暂无</p>}
+   </div>)}</div>
+  </section>
   <div className="bo5-teams">{scores.map(team=><section key={team.name} aria-label={team.name+'阵容'}><h2>{team.name}阵容</h2>{team.roster.map(member=><Member key={member.name} member={member}/>)}</section>)}</div>
   <footer className="bo5-footer subtle">队长五人阵容合计 ×1.5。积分按 BAO5 公式计算，技术统计来自 <a href="https://www.espn.com/nba/scoreboard/_/date/20261218">ESPN</a>。</footer>
  </main>;

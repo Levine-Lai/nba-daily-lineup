@@ -55,6 +55,21 @@ export function readBox(box) {
 }
 
 const sum = values => values.reduce((total,value)=>total+value,0);
+export function lineupDifferences([left,right]) {
+ const balances = new Map();
+ for(const [team,sign] of [[left,1],[right,-1]]){
+  for(const member of team.roster)for(const {nbaId,name} of member.lineup){
+   const entry = balances.get(nbaId)||{nbaId,name,weight:0};
+   entry.weight+=sign*(member.captain?1.5:1);
+   balances.set(nbaId,entry);
+  }
+ }
+ return [1,-1].map(sign=>[...balances.values()]
+  .filter(player=>player.weight*sign>0)
+  .map(player=>({...player,weight:player.weight*sign}))
+  .sort((a,b)=>b.weight-a.weight));
+}
+
 export function matchupScores(games) {
  return teams.map(team=>{
   const roster = team.roster.map(([name,selection,captain])=>{
