@@ -1,0 +1,20 @@
+.bo5-shell{max-width:1120px;margin-inline:auto;padding-bottom:var(--space-xl)}
+.bo5-mast{margin-bottom:var(--space-lg)}
+.bo5-scoreboard{text-align:center}
+.bo5-score-grid,.bo5-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg)}
+.bo5-score-grid>div+div{border-left:1px solid var(--color-rule)}
+.bo5-score-grid strong{display:block;margin-top:var(--space-xs);font:650 clamp(2.2rem,7vw,4rem)/1.15 var(--font-numeric);color:var(--color-accent)}
+.bo5-standing{margin-top:var(--space-md);font-weight:650}
+.bo5-update{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);margin-block:var(--space-md) var(--space-lg)}
+.bo5-teams h2{margin-bottom:var(--space-sm)}
+.bo5-member{margin-bottom:var(--space-md);padding:var(--space-md)}
+.bo5-member header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);margin-bottom:var(--space-xs)}
+.bo5-member h3 .badge{margin-left:var(--space-sm);vertical-align:middle}
+.bo5-member-score{text-align:right;white-space:nowrap}
+.bo5-member-score b,.bo5-member li b{font-family:var(--font-numeric);font-variant-numeric:tabular-nums}
+.bo5-member-score small{display:block}
+.bo5-member ul{padding:0;margin:0;list-style:none}
+.bo5-member li{display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(42px,max-content);gap:var(--space-sm);align-items:center;padding-block:var(--space-xs);border-top:1px solid var(--color-rule)}
+.bo5-member li b{text-align:right}
+.bo5-member li img{display:block;object-fit:cover;border-radius:50%;background:var(--color-soft)}
+@media(max-width:640px){.bo5-teams{grid-template-columns:minmax(0,1fr)}.bo5-score-grid{gap:0}.bo5-mast{gap:var(--space-sm)}}

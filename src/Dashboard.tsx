@@ -107,7 +107,7 @@ export default function Home({initial}){
  {error&&<div className="notice error" role="alert">{error}</div>}{busy&&<div className="notice" role="status">正在读取最新已发布数据…</div>}
  {model.meta.collectionWarning&&<div className="notice" role="status">{model.meta.collectionWarning} · 原始采集 {beijing(model.meta.fetchedAt).slice(5,16)}</div>}
  {!model.rows.some(p=>p.injuriesFresh)&&<div className="notice">预选版 · 伤病接口返回 {model.meta.injuryDate}，当日状态尚未齐全；赛前刷新确认。</div>}
- <nav className="tabs" aria-label="数据视图" role="tablist">{tabs.map(([id,label])=><button role="tab" key={id} aria-selected={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+ <div className="tabs"><a style={{flexShrink:0,whiteSpace:'nowrap',fontWeight:650}} href={`${import.meta.env.BASE_URL}?view=bo5`}>BO5 比分</a><nav className="tabs" style={{margin:0,border:0}} role="tablist" aria-label="选阵视图">{tabs.map(([id,label])=><button role="tab" key={id} aria-selected={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav></div>
  <main>
  {tab==='overview'&&<>
  <Recommendations model={model} lineup={lineup} defense={defense} effectiveExcluded={effectiveExcluded}
